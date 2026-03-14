@@ -1,0 +1,32 @@
+import discord
+from discord.ext import commands
+from dotenv import load_dotenv
+import os
+import asyncio
+
+load_dotenv()
+TOKEN = os.getenv("BOT_TOKEN")
+
+
+intents = discord.Intents.default()
+intents.voice_states = True
+intents.members = True
+
+
+bot = commands.Bot(command_prefix="!", intents=intents)
+
+
+@bot.event
+async def on_ready():
+    print(f"✅ Logged in as {bot.user} (ID: {bot.user.id})")
+    try:
+        synced = await bot.tree.sync()
+        print(f"✅ Synced {len(synced)} slash command(s)")
+    except Exception as e:
+        print(f"❌ Failed to sync commands: {e}")
+
+async def main():
+    await bot.load_extension("cogs.voice_logger")
+    await bot.start(TOKEN)
+
+asyncio.run(main())
